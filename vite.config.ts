@@ -19,6 +19,7 @@ export default defineConfig({
         portfolio: 'portfolio.html', // React portfolio subsite
         render: 'render.html',       // rendered video page
         husiskogen: 'hus-i-skogen.html', // Hus i skogen project page
+        nyhetsbrev: 'nyhetsbrev.html',   // Månadsbrev + innehav (letters in src/nyhetsbrev/brev.js)
       },
     },
   },

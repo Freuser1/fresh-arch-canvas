@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "kurser": "node scripts/hamta-kurser.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

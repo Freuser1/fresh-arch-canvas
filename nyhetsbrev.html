@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Månadsbrev — Innehav &amp; Anteckningar · Faraz Faramarzi</title>
+<meta name="description" content="Faraz Faramarzis månadsbrev: tankar, bilder och sju långsiktiga innehav med uppdaterade kursgrafer.">
+<meta property="og:title" content="Innehav &amp; Anteckningar">
+<meta property="og:description" content="Ett brev i månaden och sju långsiktiga innehav.">
+<meta name="theme-color" content="#F5F2EB">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300..500&family=Stint+Ultra+Condensed&family=Xanh+Mono&display=swap">
+<link rel="stylesheet" href="/src/nyhetsbrev/styles.css">
+<!-- Sidans logik. Breven skrivs i src/nyhetsbrev/brev.js -->
+<script type="module" src="/src/nyhetsbrev/app.js"></script>
+</head>
+<body>
+<div id="curtain" aria-hidden="true"></div>
+
+<header class="hdr" id="hdr">
+  <a class="brand" href="#/">Innehav &amp; Anteckningar</a>
+  <span class="sp"></span>
+  <nav class="nav" aria-label="Huvudmeny">
+    <a class="chip" href="#/" data-r="/">Hem</a>
+    <a class="chip" href="#/letters" data-r="/letters">Månadsbrev</a>
+    <a class="chip" href="#/stocks" data-r="/stocks">Mina aktier</a>
+    <a class="chip" href="./">Portfolio</a>
+  </nav>
+  <a class="chip" href="mailto:farazfaramarzi@gmail.com?subject=Prenumerera%20p%C3%A5%20m%C3%A5nadsbrevet" id="hdr-sub">Prenumerera</a>
+  <div class="sel" data-menu="nav">
+    <button class="chip menu-t sel-t" type="button" aria-haspopup="listbox"><span id="mnav-label">Hem</span> <span class="car"></span></button>
+    <ul class="menu r" role="listbox">
+      <li data-v="/">Hem</li>
+      <li data-v="/letters">Månadsbrev</li>
+      <li data-v="/stocks">Mina aktier</li>
+      <li data-v="sub">Prenumerera</li>
+      <li data-v="site">Portfolio</li>
+    </ul>
+  </div>
+</header>
+
+<div class="frame" id="frame">
+  <main id="view" aria-live="polite"></main>
+  <footer class="row foot" id="foot">
+    <div class="c s4 fa">Personliga aktieanteckningar &amp; månadsbrev · Uppdaterad <span id="f-date">i dag</span> · Ej finansiell rådgivning</div>
+    <div class="c s2 fb"><a href="#/letters">Månadsbrev</a> · <a href="#/stocks">Mina aktier</a></div>
+    <div class="c s2 fc"><a href="./">farazfaramarzi.com</a></div>
+  </footer>
+</div>
+
+<div id="veil"></div>
+<aside id="drawer" class="drawer" aria-hidden="true"></aside>
+<div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+</body>
+</html>

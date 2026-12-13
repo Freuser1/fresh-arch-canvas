@@ -8,6 +8,7 @@ The whole site is one Vite project with four pages:
 | `portfolio.html` | `src/portfolio/` | "3D Faraz" React + Tailwind subsite |
 | `render.html` | inline | Rendered video page |
 | `hus-i-skogen.html` | `src/husiskogen/` | Hus i skogen project page (React + Tailwind, Swedish) |
+| `nyhetsbrev.html` | `src/nyhetsbrev/` | Månadsbrev + "Mina aktier" with price charts (from Google AI Studio) |
 
 ```
 index.html, portfolio.html, render.html   page entry points
@@ -42,6 +43,14 @@ The custom domain (farazfaramarzi.com) stays as it is.
 
 - **PDFs, images, downloads:** put them in `public/pdfs/` and link as `./pdfs/File%20name.pdf`
   (spaces written as `%20`).
+- **New monthly letter (nyhetsbrev):** add an entry at the TOP of `LETTERS` in
+  `src/nyhetsbrev/brev.js` (the field list is at the top of that file) and put its images in
+  `public/nyhetsbrev/bilder/` as WebP around 1600–2000 px wide; refer to them by file name only
+  (`imageSrc: 'januari.webp'`). The newest letter becomes the lead on the page. Each letter gets
+  its own address: `nyhetsbrev.html#/brev/<id>`.
+- **Holdings / stock charts:** the list is `LOCKED_HOLDINGS` in `src/nyhetsbrev/data.js` and the
+  Yahoo symbols in `scripts/hamta-kurser.mjs` (keep the ids in sync). Prices are fetched into
+  `public/nyhetsbrev/kurser/` by `npm run kurser` before each GitHub build and every weekday evening.
 - **3D projects:** edit `PROJECTS` in `src/skyview/main.js`. A key such as `interactive_xyz`
   gets a hotspot only if `public/models/scene.glb` has an object with that name; otherwise
   it's listed in the Projekt menu only.
