@@ -118,23 +118,19 @@ const PROJECTS = {
     ],
   },
 
-  interactive_adolffredrik: {
-    landmark: 'Projekt 2',
-    title: 'Konstruktion & ROT',
-    subtitle: 'Projektering och ombyggnad i grupp',
-    year: '—',
-    role: 'Grupparbete',
-    client: 'KTH — Byggteknik och design',
+  interactive_gustav_vasa_kyrkan: {
+    landmark: 'Gustav Vasa kyrka',
+    title: 'Nybarock vid Odenplan',
+    subtitle: 'Arkitektonisk 3D-modell av kyrkan i Vasastan',
+    year: '1906',
+    role: 'Arkitekturvisualisering',
+    client: 'Stockholm',
     accent: '#D9993A',
     image: '',
     description: `
-      <p>Grupparbete i projekt 2 — samordning, konstruktion och redovisning — samt ett ROT-projekt
-      om ombyggnad av en befintlig byggnad.</p>`,
-    tags: ['Konstruktion', 'ROT', 'Grupparbete'],
-    links: [
-      { label: 'Projekt 2:1 (PDF)', url: './pdfs/AF1752grupp7.pdf' },
-      { label: 'Projekt 2:2 — ROT (PDF)', url: './pdfs/ProjROT2Grupp7%20(1).pdf' },
-    ],
+      <p>En detaljerad, semi-realistisk modell av Gustaf Vasa kyrka vid Odenplan, med dess grekiska korsplan, centrala kupol och nybarocka formspråk.</p>`,
+    tags: ['Arkitektur', '3D-modell', 'Stockholm'],
+    links: [],
   },
 };
 const ORDER = Object.keys(PROJECTS);
