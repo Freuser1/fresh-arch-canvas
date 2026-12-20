@@ -130,7 +130,9 @@ const PROJECTS = {
     description: `
       <p>En detaljerad, semi-realistisk modell av Gustaf Vasa kyrka vid Odenplan, med dess grekiska korsplan, centrala kupol och nybarocka formspråk.</p>`,
     tags: ['Arkitektur', '3D-modell', 'Stockholm'],
-    links: [],
+    links: [
+      { label: 'Hus i skogen', url: 'hus-i-skogen.html' },
+    ],
   },
 };
 const ORDER = Object.keys(PROJECTS);
@@ -672,7 +674,6 @@ function updatePins() {
 const EXTRA_PAGES = [
   { href: 'portfolio.html', title: '3D Faraz', small: 'Interaktiv portfolio' },
   { href: 'render.html', title: 'Parametrisk förmåga', small: 'Renderad video' },
-  { href: 'hus-i-skogen.html', title: 'Hus i skogen', small: 'Villa i betong och trä' },
   { href: 'nyhetsbrev.html', title: 'Nyhetsbrev', small: 'Månadsbrev och innehav' },
 ];
 
