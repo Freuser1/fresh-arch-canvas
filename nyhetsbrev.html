@@ -7,50 +7,52 @@
 <meta name="description" content="Faraz Faramarzis månadsbrev: tankar, bilder och sju långsiktiga innehav med uppdaterade kursgrafer.">
 <meta property="og:title" content="Innehav &amp; Anteckningar">
 <meta property="og:description" content="Ett brev i månaden och sju långsiktiga innehav.">
-<meta name="theme-color" content="#F5F2EB">
+<meta name="theme-color" content="#1F33D1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Newsreader:opsz,wght@6..72,300..500&family=Stint+Ultra+Condensed&family=Xanh+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,300..400&display=swap">
 <link rel="stylesheet" href="/src/nyhetsbrev/styles.css">
 <!-- Sidans logik. Breven skrivs i src/nyhetsbrev/brev.js -->
 <script type="module" src="/src/nyhetsbrev/app.js"></script>
 </head>
 <body>
 <div id="curtain" aria-hidden="true"></div>
+<a class="skip" href="#view">Hoppa till innehållet</a>
 
 <header class="hdr" id="hdr">
-  <a class="brand" href="#/">Innehav &amp; Anteckningar</a>
-  <span class="sp"></span>
+  <a class="brand" href="#/" aria-label="Innehav och Anteckningar, till Hem">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4M4.6 4.6l2.8 2.8M16.6 16.6l2.8 2.8M4.6 19.4l2.8-2.8M16.6 7.4l2.8-2.8"/>
+    </svg>
+    <span>Innehav &amp; Anteckningar</span>
+  </a>
   <nav class="nav" aria-label="Huvudmeny">
-    <a class="chip" href="#/" data-r="/">Hem</a>
-    <a class="chip" href="#/letters" data-r="/letters">Månadsbrev</a>
-    <a class="chip" href="#/stocks" data-r="/stocks">Mina aktier</a>
-    <a class="chip" href="./">Portfolio</a>
+    <a href="#/" data-r="/">Hem</a>
+    <a href="#/letters" data-r="/letters">Månadsbrev</a>
+    <a href="#/stocks" data-r="/stocks">Mina aktier</a>
+    <a href="./">Portfolio</a>
   </nav>
-  <a class="chip" href="mailto:farazfaramarzi@gmail.com?subject=Prenumerera%20p%C3%A5%20m%C3%A5nadsbrevet" id="hdr-sub">Prenumerera</a>
+  <a class="pill pill--line hdr-sub" href="mailto:farazfaramarzi@gmail.com?subject=Prenumerera%20p%C3%A5%20m%C3%A5nadsbrevet">Prenumerera</a>
   <div class="sel" data-menu="nav">
-    <button class="chip menu-t sel-t" type="button" aria-haspopup="listbox"><span id="mnav-label">Hem</span> <span class="car"></span></button>
-    <ul class="menu r" role="listbox">
+    <button class="sel-t" type="button" aria-haspopup="listbox"><span id="mnav-label">Hem</span> <span class="car" aria-hidden="true"></span></button>
+    <ul class="menu" role="listbox">
       <li data-v="/">Hem</li>
       <li data-v="/letters">Månadsbrev</li>
       <li data-v="/stocks">Mina aktier</li>
-      <li data-v="sub">Prenumerera</li>
       <li data-v="site">Portfolio</li>
+      <li data-v="sub">Prenumerera</li>
     </ul>
   </div>
 </header>
 
-<div class="frame" id="frame">
-  <main id="view" aria-live="polite"></main>
-  <footer class="row foot" id="foot">
-    <div class="c s4 fa">Personliga aktieanteckningar &amp; månadsbrev · Uppdaterad <span id="f-date">i dag</span> · Ej finansiell rådgivning</div>
-    <div class="c s2 fb"><a href="#/letters">Månadsbrev</a> · <a href="#/stocks">Mina aktier</a></div>
-    <div class="c s2 fc"><a href="./">farazfaramarzi.com</a></div>
-  </footer>
-</div>
+<main id="view" tabindex="-1"></main>
 
-<div id="veil"></div>
-<aside id="drawer" class="drawer" aria-hidden="true"></aside>
+<footer class="foot">
+  <p>Skrivet av Faraz Faramarzi i Stockholm. Ej finansiell rådgivning. Uppdaterad <span id="f-date">i dag</span>.</p>
+  <p>© 2026 <a href="./">farazfaramarzi.com</a></p>
+</footer>
+
 <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 </body>

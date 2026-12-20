@@ -8,9 +8,11 @@
      publishedAt datum 'ÅÅÅÅ-MM-DD'
      title       rubriken som syns på Hem och i arkivet
      pageTitle   (valfri) annan rubrik överst på själva brevsidan
-     imageSrc    (valfri) bildfil i public/nyhetsbrev/bilder/, t.ex. 'januari.webp'
+     imageSrc    (valfri) bildfil i public/nyhetsbrev/bilder/, t.ex. 'januari.webp'.
+                 Alla bilder blåtonas automatiskt. För samma speed lines + hatching som
+                 resten av sidan: kör scripts/linjebild.py på fotot först.
      imageCaption(valfri) bildtext
-     art         (valfri) 'snö' = tecknad vinterbild i stället för foto
+     art         (valfri) 'snö' = vinterlandskapet med det förseglade brevet
      paragraphs  styckena, ett per rad i listan
      pullQuote   (valfri) citat som visas i sidospalten
      poem        (valfri) dikt, en rad per textsträng ('' = tom rad)

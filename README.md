@@ -48,6 +48,11 @@ The custom domain (farazfaramarzi.com) stays as it is.
   `public/nyhetsbrev/bilder/` as WebP around 1600–2000 px wide; refer to them by file name only
   (`imageSrc: 'januari.webp'`). The newest letter becomes the lead on the page. Each letter gets
   its own address: `nyhetsbrev.html#/brev/<id>`.
+- **Nyhetsbrev look (speed lines + hatching):** the page is cobalt blue with ice-coloured text, and every
+  image is turned blue by CSS. For the full line-art look, convert a photo first:
+  `python scripts/linjebild.py foto.jpg public/nyhetsbrev/bilder/januari.webp 0.5 0.1`
+  (the two numbers are the light point the lines radiate from; needs `pip install numpy opencv-python`).
+  `scripts/vinterbild.py` draws the December winter scene.
 - **Holdings / stock charts:** the list is `LOCKED_HOLDINGS` in `src/nyhetsbrev/data.js` and the
   Yahoo symbols in `scripts/hamta-kurser.mjs` (keep the ids in sync). Prices are fetched into
   `public/nyhetsbrev/kurser/` by `npm run kurser` before each GitHub build and every weekday evening.

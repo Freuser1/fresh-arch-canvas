@@ -62,47 +62,26 @@ import './brev.js';
     return D.IMAGE_DIR + src;
   }
 
+  /* Alla bilder visas i samma blå linjeton. Bilder som redan är ritade med
+     scripts/linjebild.py ser likadana ut; vanliga foton blir blåtonade. */
   function photoImg(src, alt) {
     var safeSrc = resolveImg(src) || resolveImg(D.VISUAL_PRESETS[0].src);
-    var wrap = el('div', { cls: 'img-shell' });
+    var wrap = el('div', { cls: 'duo' });
     var img = el('img', {
       src: safeSrc,
-      alt: alt || 'Bild till månadsbrev',
+      alt: alt || '',
+      loading: 'lazy',
+      decoding: 'async',
       referrerpolicy: 'no-referrer'
     });
-    img.addEventListener('error', function () {
-      if (img.parentNode) {
-        clear(wrap);
-        wrap.appendChild(el('div', { cls: 'img-fallback' }, [
-          el('span', { cls: 'mono', text: 'Månadsbrev' }),
-          el('p', { cls: 'desc', style: { marginTop: '6px' }, text: alt || 'Bild' })
-        ]));
-      }
-    });
+    img.addEventListener('error', function () { wrap.classList.add('is-missing'); img.remove(); });
     wrap.appendChild(img);
     return wrap;
   }
 
-  /* Tecknad vinterbild: ett förseglat brev med rosett i snöfall. */
-  function snowArt(caption) {
-    var flakes = [];
-    for (var i = 0; i < 46; i++) {
-      var size = 2 + Math.random() * 4;
-      flakes.push(el('span', {
-        cls: 'flake',
-        style: {
-          left: (Math.random() * 100).toFixed(2) + '%',
-          width: size.toFixed(1) + 'px',
-          height: size.toFixed(1) + 'px',
-          opacity: (0.35 + Math.random() * 0.6).toFixed(2),
-          animationDuration: (7 + Math.random() * 9).toFixed(1) + 's',
-          animationDelay: (-Math.random() * 16).toFixed(1) + 's',
-          '--drift': ((Math.random() - 0.5) * 60).toFixed(0) + 'px',
-          '--y': (Math.random() * 96).toFixed(1) + '%'
-        }
-      }));
-    }
-    var letter = svgEl('svg', { cls: 'art-letter', viewBox: '0 0 160 110', 'aria-hidden': 'true' }, [
+  /* Decemberbrevet: vinterlandskapet med ett förseglat brev där ljuset går upp. */
+  function sealedLetterSvg() {
+    return svgEl('svg', { cls: 'seal-letter', viewBox: '0 0 160 110', 'aria-hidden': 'true' }, [
       svgEl('rect', { x: 8, y: 14, width: 144, height: 88, rx: 2 }),
       svgEl('path', { d: 'M8 16 L80 66 L152 16' }),
       svgEl('path', { cls: 'ribbon', d: 'M80 14 V102 M8 62 H152' }),
@@ -111,25 +90,49 @@ import './brev.js';
       svgEl('path', { cls: 'bow', d: 'M80 62 L70 86 M80 62 L90 86' }),
       svgEl('circle', { cls: 'knot', cx: 80, cy: 62, r: 3.2 })
     ]);
-    return el('div', { cls: 'art-snow', role: 'img', 'aria-label': caption || 'Ett förseglat brev med rosett i snöfall' }, [
-      el('div', { cls: 'flakes', 'aria-hidden': 'true' }, flakes),
-      el('div', { cls: 'art-center' }, [
-        letter,
-        el('span', { cls: 'art-word', text: 'Snart.' })
-      ]),
-      caption ? el('span', { cls: 'art-cap mono', text: caption }) : null
+  }
+
+  function winterScene(lt, withFlakes) {
+    var flakes = [];
+    if (withFlakes) {
+      for (var i = 0; i < 38; i++) {
+        var size = 1.5 + Math.random() * 3;
+        flakes.push(el('span', {
+          cls: 'flake',
+          style: {
+            left: (Math.random() * 100).toFixed(2) + '%',
+            width: size.toFixed(1) + 'px',
+            height: size.toFixed(1) + 'px',
+            opacity: (0.4 + Math.random() * 0.55).toFixed(2),
+            animationDuration: (9 + Math.random() * 10).toFixed(1) + 's',
+            animationDelay: (-Math.random() * 19).toFixed(1) + 's',
+            '--drift': ((Math.random() - 0.5) * 60).toFixed(0) + 'px',
+            '--y': (Math.random() * 96).toFixed(1) + '%'
+          }
+        }));
+      }
+    }
+    return el('div', { cls: 'scene', role: 'img', 'aria-label': lt.imageCaption || 'Ett förseglat brev i ett snölandskap' }, [
+      el('img', { src: resolveImg('vinter.webp'), alt: '', decoding: 'async' }),
+      withFlakes ? el('div', { cls: 'flakes', 'aria-hidden': 'true' }, flakes) : null,
+      el('div', { cls: 'scene-letter' }, [sealedLetterSvg()])
     ]);
   }
 
-  function letterVisual(lt) {
-    if (lt.art === 'snö') return snowArt(lt.imageCaption);
-    return photoImg(lt.imageSrc, lt.imageCaption || lt.title);
+  function letterVisual(lt, mode) {
+    if (lt.art === 'snö' || lt.art === 'vinter') return winterScene(lt, mode !== 'thumb');
+    return photoImg(lt.imageSrc, lt.imageCaption || '');
   }
 
   function readMin(lt) {
     if (lt.readMin) return lt.readMin;
     var words = (lt.paragraphs || []).concat(lt.poem || []).join(' ').split(/\s+/).filter(Boolean).length;
     return Math.max(1, Math.round(words / 200));
+  }
+
+  /* Stor linjebild som tonar in underifrån, som avslutning på varje vy. */
+  function bleedImage(src, alt) {
+    return el('div', { cls: 'bleed' }, [photoImg(src, alt)]);
   }
 
   /* ================= formatering på rikssvenska ================= */
@@ -212,7 +215,7 @@ import './brev.js';
       })
       .catch(function () {
         MARKET.loading = false;
-        MARKET.error = 'Kunde inte hämta aktuella kurser just nu.';
+        MARKET.error = 'Kurserna kunde inte hämtas. Försök igen med Uppdatera.';
         updateMarketUI();
       });
   }
@@ -230,9 +233,10 @@ import './brev.js';
       setNodes('home-holdings-list', homeHoldingsListNodes());
     } else if (base === '/stocks') {
       setNodes('stocks-grid', stocksGridNodes());
+      setNodes('stocks-index', holdingIndexNodes());
       var stEl = document.getElementById('stocks-status');
       if (stEl) {
-        if (MARKET.loading) stEl.textContent = 'Hämtar aktuella kurser...';
+        if (MARKET.loading) stEl.textContent = 'Hämtar kurser…';
         else if (MARKET.error) stEl.textContent = MARKET.error;
         else if (MARKET.fetchedAt) stEl.textContent = updatedLabel();
       }
@@ -328,10 +332,10 @@ import './brev.js';
 
   function interactiveChartNode(holding, quote, isWide) {
     if (MARKET.loading && (!quote || !quote.points || !quote.points.length)) {
-      return el('div', { cls: 'chart-empty', text: 'Hämtar kurshistorik...' });
+      return el('div', { cls: 'chart-empty', text: 'Hämtar kurshistorik…' });
     }
     if (!quote || !quote.available || !quote.points || quote.points.length < 2) {
-      return el('div', { cls: 'chart-empty', text: 'Aktuell kursdata saknas tillfälligt för ' + holding.name + '.' });
+      return el('div', { cls: 'chart-empty', text: 'Kurser för ' + holding.name + ' saknas just nu. De hämtas igen nästa vardagskväll.' });
     }
 
     var pts = quote.points;
@@ -375,9 +379,9 @@ import './brev.js';
       endDot
     ]);
 
-    var readout = el('div', { cls: 'chart-readout mono' }, [
+    var readout = el('div', { cls: 'chart-readout' }, [
       el('span', { text: shortDate(pts[0].t) + ' – ' + shortDate(pts[pts.length - 1].t) }),
-      el('span', { text: 'Lägst ' + formatPrice(quote.low, quote.currency) + ' · Högst ' + formatPrice(quote.high, quote.currency) })
+      el('span', { text: 'Lägst ' + formatPrice(quote.low, quote.currency) + ', högst ' + formatPrice(quote.high, quote.currency) })
     ]);
 
     function handleMove(clientX) {
@@ -406,7 +410,7 @@ import './brev.js';
       clear(readout);
       append(readout, [
         el('span', { text: shortDate(pts[0].t) + ' – ' + shortDate(pts[pts.length - 1].t) }),
-        el('span', { text: 'Lägst ' + formatPrice(quote.low, quote.currency) + ' · Högst ' + formatPrice(quote.high, quote.currency) })
+        el('span', { text: 'Lägst ' + formatPrice(quote.low, quote.currency) + ', högst ' + formatPrice(quote.high, quote.currency) })
       ]);
     }
 
@@ -450,7 +454,7 @@ import './brev.js';
     if (r.base !== '/letter') lastNonLetter = '#' + r.base;
     closeAll(true);
     setNodes(main, VIEWS[r.base](r.param));
-    $$('.nav .chip').forEach(function (a) {
+    $$('.nav [data-r]').forEach(function (a) {
       var on = a.getAttribute('data-r') === r.base;
       a.classList.toggle('on', on);
       a.setAttribute('aria-current', on ? 'page' : 'false');
@@ -467,161 +471,115 @@ import './brev.js';
   }
   window.addEventListener('hashchange', function () { render(false); });
 
-  /* ================= SIDA 1: Hem (#/) ================= */
-  function homeHoldingsListNodes() {
-    return D.LOCKED_HOLDINGS.map(function (h) {
-      var q = MARKET.byId[h.id];
-      var priceTxt = q && q.available ? formatPrice(q.price, q.currency) : (MARKET.loading ? '...' : '—');
-      var pctTxt = q && q.available ? formatPct(q.periodChangePct) : '';
-      return el('li', { cls: 'holding-mini', 'data-act': 'gostocks', tabindex: '0' }, [
-        el('div', { cls: 'hm-left' }, [
-          el('span', { cls: 'hm-name', text: h.name }),
-          el('span', { cls: 'mono muted', text: h.ticker })
-        ]),
-        el('div', { cls: 'hm-mid' }, [
-          sparklineSvg(q && q.points ? q.points : null)
-        ]),
-        el('div', { cls: 'hm-right num' }, [
-          el('span', { cls: 'hm-price', text: priceTxt }),
-          pctTxt ? el('span', { cls: 'mono', text: pctTxt }) : null
-        ])
-      ]);
+  /* ================= gemensamt: masthuvud med kolumner ================= */
+  function linkItem(href, text, extra) {
+    return el('li', null, [
+      el('a', { href: href }, [
+        el('span', { text: text }),
+        extra || null
+      ])
+    ]);
+  }
+
+  function subscribeButton() {
+    return el('a', { cls: 'pill pill--solid', href: mailtoHref() }, [
+      el('span', { text: 'Prenumerera via mejl' })
+    ]);
+  }
+
+  function masthead(o) {
+    return el('section', { cls: 'mast' }, [
+      el('div', { cls: 'mast-intro' }, [
+        el(o.tag || 'h1', { cls: 'mast-h', text: o.title }),
+        o.text ? el('p', { cls: 'mast-p', text: o.text }) : null,
+        o.actions ? el('div', { cls: 'mast-actions' }, o.actions) : null,
+        o.after || null
+      ]),
+      o.cols && o.cols.length ? el('nav', { cls: 'mast-cols', 'aria-label': o.colsLabel || 'Genvägar' }, o.cols.map(function (c) {
+        return el('div', { cls: 'col' + (c.wide ? ' col--wide' : '') }, [
+          el('h2', { cls: 'col-h', text: c.h }),
+          el('ul', { cls: 'col-list', id: c.id || null }, c.items)
+        ]);
+      })) : null
+    ]);
+  }
+
+  function letterLinks(limit) {
+    return S.letters.slice(0, limit || 6).map(function (lt) {
+      return linkItem('#/brev/' + encodeURIComponent(lt.id), lt.monthLabel);
     });
   }
 
-  function newsletterCardNodes() {
-    return [
-      el('span', { cls: 'lbl', text: 'Månadsbrev' }),
-      el('h2', { cls: 'h3', text: 'Ett brev i månaden.' }),
-      el('p', { cls: 'muted', style: { marginTop: '16px', maxWidth: '30em' }, text: 'Skicka ett mejl, så får du nästa brev direkt i inkorgen.' }),
-      el('div', { style: { marginTop: '22px' } }, [
-        el('a', { cls: 'go', href: mailtoHref() }, [
-          el('span', { text: 'Prenumerera via mejl' }),
-          el('span', { cls: 'arr' }, [arrowSvg()])
-        ])
-      ])
-    ];
+  function holdingIndexNodes() {
+    return D.LOCKED_HOLDINGS.map(function (h) {
+      var q = MARKET.byId[h.id];
+      var pct = q && q.available ? formatPct(q.periodChangePct) : (MARKET.loading ? '…' : '');
+      return linkItem('#/stocks', h.name, pct ? el('span', { cls: 'num dim', text: pct }) : null);
+    });
   }
+  /* Hem använder samma lista; namnet finns kvar för updateMarketUI. */
+  function homeHoldingsListNodes() { return holdingIndexNodes(); }
 
-  function withStop(title) {
-    return /[.!?…]$/.test(title) ? title : title + '.';
-  }
-
+  /* ================= SIDA 1: Hem (#/) ================= */
   VIEWS['/'] = function () {
     var latest = S.letters[0];
-    var recent = S.letters.slice(1, 4);
-
-    var leadCell = !latest ? el('div', { cls: 'c s5 tight' }, [
-      el('h1', { cls: 'lead', text: 'Det första brevet är på väg.' })
-    ]) : el('div', { cls: 'c s5 tight' }, [
-      el('div', { cls: 'lead-photo', style: { cursor: 'pointer' }, 'data-act': 'openletter', 'data-id': latest.id }, [
-        letterVisual(latest)
-      ]),
-      el('div', { style: { display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px', flexWrap: 'wrap' } }, [
-        el('span', { cls: 'crit', text: latest.monthLabel }),
-        el('span', { cls: 'mono', text: readMin(latest) + ' min läsning' })
-      ]),
-      el('h1', { cls: 'lead', style: { cursor: 'pointer', maxWidth: '18em' }, 'data-act': 'openletter', 'data-id': latest.id, text: withStop(latest.title) }),
-      el('div', { style: { display: 'flex', alignItems: 'center', gap: '18px', marginTop: '28px', flexWrap: 'wrap' } }, [
-        el('button', { cls: 'go', type: 'button', 'data-act': 'openletter', 'data-id': latest.id }, [
-          el('span', { text: latest.art === 'snö' ? 'Öppna' : 'Läs månadsbrevet' }),
-          el('span', { cls: 'arr' }, [arrowSvg()])
-        ]),
-        S.letters.length > 1 ? el('a', { cls: 'btn', href: '#/letters', text: 'Alla brev' }) : null
-      ])
-    ]);
-
-    var stocksSide = el('div', { cls: 'c s3 tight brk-col' }, [
-      el('div', null, [
-        el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' } }, [
-          el('span', { cls: 'crit', text: 'Låsta innehav' }),
-          el('span', { cls: 'mono', text: D.LOCKED_HOLDINGS.length + ' stycken · ' + rangeLabel(MARKET.range) })
-        ]),
-        el('ul', { cls: 'brk-list', id: 'home-holdings-list' }, homeHoldingsListNodes())
-      ]),
-      el('div', { style: { marginTop: '20px', paddingTop: '16px', borderTop: '1px solid rgba(28, 27, 24, .22)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' } }, [
-        el('a', { href: '#/stocks', cls: 'mono', text: 'Öppna kursgrafer →' })
-      ])
-    ]);
-
-    return [
-      el('section', { cls: 'row' }, [leadCell, stocksSide]),
-      recent.length ? el('section', { cls: 'row recent-3' }, recent.map(function (lt) {
-        return el('article', { cls: 'c card-cell', 'data-act': 'openletter', 'data-id': lt.id, tabindex: '0' }, [
-          el('div', null, [
-            el('div', { cls: 'card-img' }, [letterVisual(lt)]),
-            el('span', { cls: 'lbl', text: lt.monthLabel }),
-            el('h2', { cls: 'card-h', text: lt.title })
-          ]),
-          el('div', { cls: 'card-foot' }, [
-            el('span', { cls: 'mono', text: readMin(lt) + ' min läsning' }),
-            el('span', { cls: 'mono', text: 'Läs →' })
-          ])
-        ]);
-      })) : null,
-      el('section', { cls: 'row' }, [
-        el('div', { cls: 'c s4' }, [
-          el('span', { cls: 'lbl', text: 'Tanke' }),
-          el('h2', { cls: 'h3', text: 'Sju långsiktiga innehav och ett brev i månaden.' }),
-          el('div', { style: { marginTop: '24px' } }, [
-            el('a', { href: '#/stocks', cls: 'btn', text: 'Se aktuella grafer' })
-          ])
-        ]),
-        el('div', { cls: 'c s4', id: 'front-nl' }, newsletterCardNodes())
-      ])
+    var nodes = [
+      masthead({
+        title: 'Ett brev i månaden om sju bolag jag tänker behålla länge.',
+        text: 'Skrivet av Faraz Faramarzi i Stockholm. Inga belopp, inga andelar, bara resonemanget.',
+        actions: [subscribeButton()],
+        cols: [
+          { h: 'Månadsbrev', items: letterLinks(5).concat(S.letters.length > 1 ? [linkItem('#/letters', 'Alla brev')] : []) },
+          { h: 'Innehav', id: 'home-holdings-list', wide: true, items: holdingIndexNodes() },
+          { h: 'Sajten', items: [linkItem('#/stocks', 'Mina aktier'), linkItem('./', 'Portfolio'), linkItem(mailtoHref(), 'Kontakt')] }
+        ]
+      })
     ];
+    if (latest) {
+      nodes.push(el('section', { cls: 'feature', 'data-act': 'openletter', 'data-id': latest.id, tabindex: '0', 'aria-label': latest.title }, [
+        el('div', { cls: 'feature-media' }, [letterVisual(latest, 'hero')]),
+        el('div', { cls: 'feature-text' }, [
+          el('p', { cls: 'meta' }, [el('span', { text: latest.monthLabel }), el('span', { text: readMin(latest) + ' min läsning' })]),
+          el('h2', { cls: 'feature-h', text: latest.title }),
+          el('span', { cls: 'pill' }, [el('span', { text: latest.art ? 'Öppna brevet' : 'Läs brevet' }), arrowSvg()])
+        ])
+      ]));
+    }
+    return nodes;
   };
 
   /* ================= SIDA 2: Månadsbrev (#/letters) ================= */
   VIEWS['/letters'] = function () {
-    var rows = S.letters.map(function (lt, idx) {
-      return el('article', { cls: 'row letter-row rv', style: { '--i': String(Math.min(idx, 5)) }, 'data-act': 'openletter', 'data-id': lt.id, tabindex: '0' }, [
-        el('div', { cls: 'c s3 media letter-media' }, [
-          letterVisual(lt)
-        ]),
-        el('div', { cls: 'c s5 letter-body' }, [
-          el('div', { cls: 'letter-meta' }, [
-            el('span', { cls: 'mono', text: lt.monthLabel + ' · ' + readMin(lt) + ' min läsning' }),
-            el('span', { cls: 'mono muted', text: fd(lt.publishedAt) })
-          ]),
-          el('h2', { cls: 'h3 letter-title', text: lt.title }),
-          el('div', { style: { marginTop: '26px' } }, [
-            el('button', { cls: 'go', type: 'button', 'data-act': 'openletter', 'data-id': lt.id }, [
-              el('span', { text: lt.art === 'snö' ? 'Öppna' : 'Läs brevet' }),
-              el('span', { cls: 'arr' }, [arrowSvg()])
-            ])
-          ])
-        ])
+    var rows = S.letters.map(function (lt) {
+      return el('a', { cls: 'lrow', href: '#/brev/' + encodeURIComponent(lt.id) }, [
+        el('p', { cls: 'meta lrow-meta' }, [el('span', { text: lt.monthLabel }), el('span', { text: readMin(lt) + ' min' })]),
+        el('h2', { cls: 'lrow-h', text: lt.title }),
+        el('div', { cls: 'lrow-img' }, [letterVisual(lt, 'thumb')])
       ]);
     });
-
     return [
-      el('section', { cls: 'row' }, [
-        el('div', { cls: 'c s5' }, [
-          el('span', { cls: 'lbl', text: 'Arkiv' }),
-          el('h1', { cls: 'lead rv', text: 'Månadsbrev.' }),
-          el('div', { style: { marginTop: '28px', display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' } }, [
-            el('a', { cls: 'go', href: mailtoHref() }, [
-              el('span', { text: 'Prenumerera via mejl' }),
-              el('span', { cls: 'arr' }, [arrowSvg()])
-            ])
-          ])
-        ]),
-        el('div', { cls: 'c s3 media', style: { minHeight: '280px' } }, [
-          photoImg(D.VISUAL_PRESETS[0].src, D.VISUAL_PRESETS[0].alt)
-        ])
-      ])
-    ].concat(rows);
+      masthead({
+        title: 'Månadsbrev',
+        text: 'Tankar, bilder och det som hänt i innehaven, en gång i månaden. Det nyaste brevet ligger överst.',
+        actions: [subscribeButton()],
+        cols: [
+          { h: 'Arkiv', items: letterLinks(12) },
+          { h: 'Läs också', items: [linkItem('#/stocks', 'Mina aktier'), linkItem('./', 'Portfolio')] }
+        ]
+      }),
+      el('section', { cls: 'lrows', 'aria-label': 'Alla brev' }, rows),
+      bleedImage(D.VISUAL_PRESETS[0].src, '')
+    ];
   };
 
-  /* ================= SIDA 2B: Läs månadsbrev (#/letter/<id>) ================= */
+  /* ================= SIDA 2B: Läs ett brev (#/brev/<id>) ================= */
   VIEWS['/letter'] = function (id) {
     var lt = letterById(id) || S.letters[0];
-    if (!lt) return [el('section', { cls: 'row' }, [el('div', { cls: 'c s8' }, [el('h1', { cls: 'lead', text: 'Det första brevet är på väg.' })])])];
-    var related = S.letters.filter(function (x) { return x.id !== lt.id; }).slice(0, 3);
-    var poem = lt.poem && lt.poem.length ? el('div', { cls: 'poem' }, [
-      el('span', { cls: 'lbl', text: 'En dikt i väntan' }),
-      el('div', { cls: 'poem-lines' }, lt.poem.join('\n').split(/\n\s*\n/).map(function (stanza) {
+    if (!lt) return [masthead({ title: 'Det första brevet är på väg.' })];
+    var others = S.letters.filter(function (x) { return x.id !== lt.id; }).slice(0, 4);
+
+    var poem = lt.poem && lt.poem.length ? el('div', { cls: 'verse' }, [
+      el('div', { cls: 'verse-lines' }, lt.poem.join('\n').split(/\n\s*\n/).map(function (stanza) {
         return el('p', null, stanza.split('\n').reduce(function (acc, line, i) {
           if (i) acc.push(el('br'));
           acc.push(line);
@@ -629,73 +587,52 @@ import './brev.js';
         }, []));
       }))
     ]) : null;
-    var quote = lt.quote && lt.quote.lines && lt.quote.lines.length ? el('figure', { cls: 'poem quote' }, [
-      el('span', { cls: 'lbl', text: 'Att vänta med' }),
-      el('blockquote', { cls: 'poem-lines', lang: lt.quote.lang || null }, [
+
+    var quote = lt.quote && lt.quote.lines && lt.quote.lines.length ? el('figure', { cls: 'verse' }, [
+      el('blockquote', { cls: 'verse-lines', lang: lt.quote.lang || null }, [
         el('p', null, lt.quote.lines.reduce(function (acc, line, i) {
           if (i) acc.push(el('br'));
           acc.push(line);
           return acc;
         }, []))
       ]),
-      lt.quote.by ? el('figcaption', { cls: 'quote-by mono' }, [
-        '— ' + lt.quote.by,
-        lt.quote.source ? el('span', { cls: 'muted', text: ' · ' + lt.quote.source }) : null
+      lt.quote.by ? el('figcaption', { cls: 'verse-by' }, [
+        el('span', { text: lt.quote.by }),
+        lt.quote.source ? el('span', { cls: 'dim', text: lt.quote.source }) : null
       ]) : null
     ]) : null;
 
     return [
-      el('section', { cls: 'row rails' }, [
-        el('div', { cls: 'c rail rail-e' }),
-        el('article', { cls: 'c print-log' }, [
-          el('div', { cls: 'art-wrap' }, [
-            el('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' } }, [
-              el('a', { href: lastNonLetter || '#/letters', cls: 'mono', text: '← Tillbaka till ' + (lastNonLetter === '#/' ? 'Hem' : 'Månadsbrev') }),
-              el('span', { cls: 'mono', text: lt.monthLabel + ' · ' + readMin(lt) + ' min läsning' })
-            ]),
-            el('h1', { cls: 'lead', style: { maxWidth: 'none' }, text: lt.pageTitle || lt.title }),
-            el('div', { cls: 'art-bar' }, [
-              el('div', null, [
-                el('div', { cls: 'mono', text: 'Publicerad ' + fd(lt.publishedAt) })
-              ]),
-              el('div', { style: { display: 'flex', gap: '8px', flexWrap: 'wrap' } }, [
-                el('button', { cls: 'btn', type: 'button', 'data-act': 'copyshare', text: 'Kopiera länk' }),
-                el('button', { cls: 'btn', type: 'button', 'data-act': 'print', text: 'Skriv ut' })
-              ])
-            ]),
-            el('div', { cls: 'lead-photo' }, [letterVisual(lt)]),
-            lt.imageCaption && !lt.art ? el('p', { cls: 'art-cap', text: lt.imageCaption }) : null
-          ])
+      el('section', { cls: 'read-head' }, [
+        el('a', { cls: 'back', href: lastNonLetter || '#/letters' }, [
+          svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' }, [svgEl('path', { d: 'M14 8H3M7 4L3 8l4 4' })]),
+          el('span', { text: lastNonLetter === '#/' ? 'Hem' : (lastNonLetter === '#/stocks' ? 'Mina aktier' : 'Månadsbrev') })
         ]),
-        el('div', { cls: 'c rail rail-e' })
+        el('p', { cls: 'meta' }, [
+          el('span', { text: lt.monthLabel }),
+          el('span', { text: 'Publicerat ' + fd(lt.publishedAt) }),
+          el('span', { text: readMin(lt) + ' min läsning' })
+        ]),
+        el('h1', { cls: 'read-h', text: lt.pageTitle || lt.title })
       ]),
-
-      el('section', { cls: 'row' }, [
-        el('div', { cls: 'c s5' }, [
-          el('div', { cls: 'art-prose' }, (lt.paragraphs || []).map(function (p) { return el('p', { text: p }); })),
-          poem,
-          quote
-        ]),
-        el('aside', { cls: 'c s3' }, [
-          lt.pullQuote ? el('div', null, [
-            el('span', { cls: 'lbl', text: 'Ur texten' }),
-            el('blockquote', { cls: 'art-quote' }, [
-              el('span', { text: '”' + lt.pullQuote + '”' })
-            ])
-          ]) : null
+      el('div', { cls: 'read-visual' }, [letterVisual(lt, 'hero')]),
+      lt.imageCaption && !lt.art ? el('p', { cls: 'read-cap', text: lt.imageCaption }) : null,
+      el('section', { cls: 'read-body' }, [
+        el('div', { cls: 'prose' }, (lt.paragraphs || []).map(function (p) { return el('p', { text: p }); })),
+        poem,
+        quote,
+        lt.pullQuote ? el('blockquote', { cls: 'pull' }, [el('p', { text: lt.pullQuote })]) : null,
+        el('div', { cls: 'read-tools' }, [
+          el('button', { cls: 'textbtn', type: 'button', 'data-act': 'copyshare', text: 'Kopiera länk' }),
+          el('button', { cls: 'textbtn', type: 'button', 'data-act': 'print', text: 'Skriv ut' }),
+          el('a', { cls: 'textbtn', href: mailtoHref(), text: 'Prenumerera' })
         ])
       ]),
-
-      related.length ? el('section', { cls: 'row recent-3' }, related.map(function (rl) {
-        return el('article', { cls: 'c card-cell', 'data-act': 'openletter', 'data-id': rl.id, tabindex: '0' }, [
-          el('div', null, [
-            el('span', { cls: 'lbl', text: rl.monthLabel }),
-            el('h3', { cls: 'card-h', text: rl.title })
-          ]),
-          el('div', { cls: 'card-foot' }, [
-            el('span', { cls: 'mono', text: readMin(rl) + ' min läsning' }),
-            el('span', { cls: 'mono', text: 'Läs →' })
-          ])
+      others.length ? el('section', { cls: 'lrows lrows--more', 'aria-label': 'Fler brev' }, others.map(function (o) {
+        return el('a', { cls: 'lrow', href: '#/brev/' + encodeURIComponent(o.id) }, [
+          el('p', { cls: 'meta lrow-meta' }, [el('span', { text: o.monthLabel })]),
+          el('h2', { cls: 'lrow-h', text: o.title }),
+          el('div', { cls: 'lrow-img' }, [letterVisual(o, 'thumb')])
         ]);
       })) : null
     ];
@@ -706,58 +643,53 @@ import './brev.js';
     var total = D.LOCKED_HOLDINGS.length;
     return D.LOCKED_HOLDINGS.map(function (h, idx) {
       var q = MARKET.byId[h.id];
-      var priceStr = q && q.available ? formatPrice(q.price, q.currency) : (MARKET.loading ? 'Hämtar...' : '—');
-      var periodStr = q && q.available ? formatPct(q.periodChangePct) : '';
-      var dayStr = q && q.available && q.dayChangePct != null ? ('1 dag: ' + formatPct(q.dayChangePct)) : '';
-      var isLastOdd = (idx === total - 1) && (total % 2 === 1);
-
-      return el('article', { cls: 'c ' + (isLastOdd ? 's8' : 's4') + ' stock-card' }, [
-        el('div', { cls: 'sc-top' }, [
+      var ok = q && q.available;
+      var wide = idx === total - 1 && total % 2 === 1;
+      return el('article', { cls: 'stock' }, [
+        el('header', { cls: 'stock-top' }, [
           el('div', null, [
-            el('span', { cls: 'mono muted', text: h.ticker + ' · ' + h.market }),
-            el('h2', { cls: 'h3', style: { marginTop: '4px' }, text: h.name })
+            el('h2', { cls: 'stock-h', text: h.name }),
+            el('p', { cls: 'stock-sub' }, [el('span', { text: h.ticker }), el('span', { text: h.market })])
           ]),
-          el('div', { cls: 'sc-price num' }, [
-            el('span', { cls: 'sc-fig', text: priceStr }),
-            periodStr ? el('div', { cls: 'mono sc-chg', text: periodStr + ' (' + rangeLabel(MARKET.range) + ')' }) : null,
-            dayStr ? el('div', { cls: 'mono muted', style: { fontSize: '11px', marginTop: '2px' }, text: dayStr }) : null
+          el('div', { cls: 'stock-fig num' }, [
+            el('span', { cls: 'stock-price', text: ok ? formatPrice(q.price, q.currency) : (MARKET.loading ? 'Hämtar…' : '—') }),
+            ok ? el('span', { cls: 'stock-chg', text: formatPct(q.periodChangePct) + ' på ' + rangeLabel(MARKET.range) }) : null,
+            ok && q.dayChangePct != null ? el('span', { cls: 'stock-day dim', text: 'Senaste dagen ' + formatPct(q.dayChangePct) }) : null
           ])
         ]),
-        interactiveChartNode(h, q, isLastOdd)
+        interactiveChartNode(h, q, wide)
       ]);
     });
   }
 
   VIEWS['/stocks'] = function () {
     var ranges = [['1mo', '1 mån'], ['3mo', '3 mån'], ['6mo', '6 mån'], ['1y', '1 år']];
-    var statusTxt = MARKET.loading
-      ? 'Hämtar aktuella kurser...'
-      : (MARKET.error ? MARKET.error : (MARKET.fetchedAt ? 'Kurser uppdaterade ' + new Date(MARKET.fetchedAt).toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) : 'Hämtar aktuella kurser...'));
-
+    var statusTxt = MARKET.loading ? 'Hämtar kurser…' : (MARKET.error ? MARKET.error : (MARKET.fetchedAt ? updatedLabel() : ''));
     return [
-      el('section', { cls: 'row' }, [
-        el('div', { cls: 'c s5' }, [
-          el('span', { cls: 'lbl', text: 'Låsta innehav' }),
-          el('h1', { cls: 'lead rv', text: 'Mina aktier.' }),
-          el('div', { cls: 'toolbar rv', style: { '--i': '1' } }, [
-            el('div', { cls: 'seg', role: 'group', 'aria-label': 'Tidsperiod för graf' }, ranges.map(function (rg) {
-              return el('button', {
-                type: 'button',
-                cls: 'btn' + (MARKET.range === rg[0] ? ' on' : ''),
-                'data-act': 'stockrange',
-                'data-r': rg[0],
-                text: rg[1]
-              });
-            })),
-            el('button', { cls: 'btn', type: 'button', 'data-act': 'refreshstocks', text: 'Uppdatera' })
-          ]),
-          el('p', { cls: 'mono muted', id: 'stocks-status', style: { marginTop: '14px' }, text: statusTxt })
-        ]),
-        el('div', { cls: 'c s3 media', style: { minHeight: '280px' } }, [
-          photoImg(D.VISUAL_PRESETS[1].src, D.VISUAL_PRESETS[1].alt)
-        ])
-      ]),
-      el('section', { cls: 'row', id: 'stocks-grid' }, stocksGridNodes())
+      masthead({
+        title: 'Mina aktier',
+        text: 'Sju innehav jag tänker behålla länge. Kurserna hämtas varje vardagskväll. Belopp och andelar visas inte.',
+        actions: [
+          el('div', { cls: 'seg', role: 'group', 'aria-label': 'Tidsperiod för graferna' }, ranges.map(function (rg) {
+            return el('button', {
+              type: 'button',
+              cls: MARKET.range === rg[0] ? 'on' : '',
+              'aria-pressed': MARKET.range === rg[0] ? 'true' : 'false',
+              'data-act': 'stockrange',
+              'data-r': rg[0],
+              text: rg[1]
+            });
+          })),
+          el('button', { cls: 'textbtn', type: 'button', 'data-act': 'refreshstocks', text: 'Uppdatera' })
+        ],
+        after: el('p', { cls: 'status dim', id: 'stocks-status', text: statusTxt }),
+        cols: [
+          { h: 'Innehav', id: 'stocks-index', wide: true, items: holdingIndexNodes() },
+          { h: 'Läs också', items: [linkItem('#/letters', 'Månadsbrev'), linkItem('./', 'Portfolio')] }
+        ]
+      }),
+      el('section', { cls: 'stocks', id: 'stocks-grid' }, stocksGridNodes()),
+      bleedImage(D.VISUAL_PRESETS[1].src, '')
     ];
   };
 
@@ -799,12 +731,12 @@ import './brev.js';
       var r = node.getAttribute('data-r');
       S.ui.stockRange = r;
       save();
-      $$('[data-act="stockrange"]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-r') === r); });
+      $$('[data-act="stockrange"]').forEach(function (b) { var on = b.getAttribute('data-r') === r; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
       fetchMarketQuotes(r, false);
     },
     refreshstocks: function () {
       fetchMarketQuotes(MARKET.range, true);
-      toast('Uppdaterar aktuella kurser...');
+      toast('Hämtar kurser…');
     },
     copyshare: function () {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).catch(function () {});
