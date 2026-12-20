@@ -9,6 +9,9 @@
   C.QUOTES_DIR = './nyhetsbrev/kurser/';
   C.SUBSCRIBE_EMAIL = 'farazfaramarzi@gmail.com';
 
+  /* Landningssidans bakgrund (Hem). Bildens nedre halva hålls alltid fri från text. */
+  C.LANDING_IMAGE = { src: 'sanddyn.webp', small: 'sanddyn-1200.webp' };
+
   C.VISUAL_PRESETS = [
     {
       id: 'desk',

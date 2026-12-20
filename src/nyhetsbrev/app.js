@@ -330,6 +330,7 @@ import './brev.js';
     ]);
   }
 
+  var chartSeq = 0;
   function interactiveChartNode(holding, quote, isWide) {
     if (MARKET.loading && (!quote || !quote.points || !quote.points.length)) {
       return el('div', { cls: 'chart-empty', text: 'Hämtar kurshistorik…' });
@@ -365,14 +366,21 @@ import './brev.js';
     var lastPt = coords[coords.length - 1];
     var endDot = svgEl('circle', { cls: 'ch-end', cx: lastPt.x.toFixed(1), cy: lastPt.y.toFixed(1), r: 3.5 });
 
+    var hatchId = 'hatch-' + holding.id.replace(/[^a-z0-9]/gi, '') + '-' + (++chartSeq);
     var svg = svgEl('svg', {
       cls: 'price-svg',
       viewBox: '0 0 ' + W + ' ' + H,
       role: 'img',
       'aria-label': 'Kursgraf för ' + holding.name
     }, [
+      /* ytan under linjen skuggas med hatching, som i gravyrerna */
+      svgEl('defs', null, [
+        svgEl('pattern', { id: hatchId, width: 6, height: 4, patternUnits: 'userSpaceOnUse' }, [
+          svgEl('path', { cls: 'ch-hatch', d: 'M0 1.5H6' })
+        ])
+      ]),
       svgEl('line', { cls: 'ch-base', x1: padL, y1: openY, x2: W - padR, y2: openY }),
-      svgEl('path', { cls: 'ch-area', d: areaD }),
+      svgEl('path', { cls: 'ch-area', d: areaD, fill: 'url(#' + hatchId + ')' }),
       svgEl('path', { cls: 'ch-path', d: lineD }),
       crosshair,
       dot,
@@ -520,32 +528,47 @@ import './brev.js';
   /* Hem använder samma lista; namnet finns kvar för updateMarketUI. */
   function homeHoldingsListNodes() { return holdingIndexNodes(); }
 
-  /* ================= SIDA 1: Hem (#/) ================= */
+  /* ================= SIDA 1: Hem (#/) =================
+     Landningssidan ligger ovanpå bakgrundsbilden (sanddyn.webp). Allt innehåll
+     hålls i bildens tomma övre del; den nedre halvan av bilden får inget ovanpå sig. */
+  function latestTeaser(lt) {
+    return el('a', { cls: 'teaser', href: '#/brev/' + encodeURIComponent(lt.id) }, [
+      el('div', { cls: 'teaser-img' }, [letterVisual(lt, 'thumb')]),
+      el('div', { cls: 'teaser-text' }, [
+        el('p', { cls: 'meta' }, [el('span', { text: 'Senaste brevet' }), el('span', { text: lt.monthLabel })]),
+        el('span', { cls: 'teaser-h', text: lt.title }),
+        el('span', { cls: 'teaser-go' }, [el('span', { text: lt.art ? 'Öppna brevet' : 'Läs brevet' }), arrowSvg()])
+      ])
+    ]);
+  }
+
   VIEWS['/'] = function () {
     var latest = S.letters[0];
-    var nodes = [
-      masthead({
-        title: 'Ett brev i månaden om sju bolag jag tänker behålla länge.',
-        text: 'Skrivet av Faraz Faramarzi i Stockholm. Inga belopp, inga andelar, bara resonemanget.',
-        actions: [subscribeButton()],
-        cols: [
-          { h: 'Månadsbrev', items: letterLinks(5).concat(S.letters.length > 1 ? [linkItem('#/letters', 'Alla brev')] : []) },
-          { h: 'Innehav', id: 'home-holdings-list', wide: true, items: holdingIndexNodes() },
-          { h: 'Sajten', items: [linkItem('#/stocks', 'Mina aktier'), linkItem('./', 'Portfolio'), linkItem(mailtoHref(), 'Kontakt')] }
-        ]
-      })
+    return [
+      el('section', { cls: 'landing' }, [
+        el('div', { cls: 'landing-bg', 'aria-hidden': 'true' }, [
+          el('img', {
+            src: resolveImg(D.LANDING_IMAGE.src),
+            srcset: resolveImg(D.LANDING_IMAGE.small) + ' 1178w, ' + resolveImg(D.LANDING_IMAGE.src) + ' 2400w',
+            sizes: '(max-width: 820px) 125vw, 100vw',
+            alt: '',
+            decoding: 'async',
+            fetchpriority: 'high'
+          })
+        ]),
+        masthead({
+          title: 'Ett brev i månaden om sju bolag jag tänker behålla länge.',
+          text: 'Skrivet av Faraz Faramarzi i Stockholm. Inga belopp, inga andelar, bara resonemanget.',
+          actions: [subscribeButton()],
+          after: latest ? latestTeaser(latest) : null,
+          cols: [
+            { h: 'Månadsbrev', items: letterLinks(5).concat(S.letters.length > 1 ? [linkItem('#/letters', 'Alla brev')] : []) },
+            { h: 'Innehav', id: 'home-holdings-list', wide: true, items: holdingIndexNodes() },
+            { h: 'Sajten', items: [linkItem('#/stocks', 'Mina aktier'), linkItem('./', 'Portfolio'), linkItem(mailtoHref(), 'Kontakt')] }
+          ]
+        })
+      ])
     ];
-    if (latest) {
-      nodes.push(el('section', { cls: 'feature', 'data-act': 'openletter', 'data-id': latest.id, tabindex: '0', 'aria-label': latest.title }, [
-        el('div', { cls: 'feature-media' }, [letterVisual(latest, 'hero')]),
-        el('div', { cls: 'feature-text' }, [
-          el('p', { cls: 'meta' }, [el('span', { text: latest.monthLabel }), el('span', { text: readMin(latest) + ' min läsning' })]),
-          el('h2', { cls: 'feature-h', text: latest.title }),
-          el('span', { cls: 'pill' }, [el('span', { text: latest.art ? 'Öppna brevet' : 'Läs brevet' }), arrowSvg()])
-        ])
-      ]));
-    }
-    return nodes;
   };
 
   /* ================= SIDA 2: Månadsbrev (#/letters) ================= */

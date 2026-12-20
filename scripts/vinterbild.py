@@ -1,4 +1,4 @@
-"""Decemberbrevets vinterlandskap, ritat med speed lines + hatching.
+"""Decemberbrevets vinterlandskap, ritat med speed lines + hatching i bläck på papper.
 Kör: python scripts/vinterbild.py  (skriver vinter.webp i aktuell mapp)"""
 import numpy as np, cv2, math
 from linjebild import render, save, smooth
@@ -13,7 +13,7 @@ yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
 d = np.sqrt(((xx - GX) / W) ** 2 + ((yy - GY) / H * 0.6) ** 2)
 
 # sky: dim, brightening towards the glow
-sky = 0.10 + 0.95 * np.exp(-d / 0.16) + 0.12 * (yy / HZ)
+sky = 0.62 + 0.5 * np.exp(-d / 0.18) + 0.10 * (yy / HZ)
 
 # ground: snow field with stretched drifts and a bright path of light towards the viewer
 def noise(sx, sy, oct=4):
@@ -27,7 +27,7 @@ def noise(sx, sy, oct=4):
 depth = np.clip((yy - HZ) / (H - HZ), 0, 1)                   # 0 at horizon, 1 at bottom
 drift = noise(220, 26)
 path = np.exp(-((xx - GX) / (W * (0.03 + 0.28 * depth))) ** 2)  # light path widening forward
-ground = 0.42 + 0.18 * drift - 0.22 * depth + 0.45 * path * (1 - 0.5 * depth)
+ground = 0.74 + 0.16 * drift - 0.20 * depth + 0.30 * path * (1 - 0.5 * depth)
 ground += 0.25 * np.exp(-d / 0.10)
 
 lum = np.where(yy < HZ, sky, ground).astype(np.float32)
@@ -59,13 +59,13 @@ for (px, ph) in [(W * 0.07, 520), (W * 0.16, 360), (W * 0.86, 440), (W * 0.95, 6
     ph *= SC
     pine(trees, px, HZ + ph * 0.55, ph, ph * 0.40, 1.0)
 trees = cv2.GaussianBlur(trees, (0, 0), 0.8)
-lum = lum * (1 - trees * 0.92)
+lum = lum * (1 - trees * 0.97)
 
 # tree shadows stretch towards the viewer is too much detail; keep a soft vignette instead
-vig = 1 - 0.35 * smooth(np.sqrt(((xx - GX) / W) ** 2 + ((yy - GY) / H) ** 2), 0.25, 0.75)
+vig = 1 - 0.10 * smooth(np.sqrt(((xx - GX) / W) ** 2 + ((yy - GY) / H) ** 2), 0.25, 0.75)
 lum = np.clip(lum * vig, 0, 1)
 lum = cv2.GaussianBlur(lum, (0, 0), 1.2)
 
-rgb = render(lum, (GX, GY), n_lines=600, hatch=5.0, seed=3, gamma=1.25, contrast=1.1)
+rgb = render(lum, (GX, GY), n_lines=600, hatch=5.0, seed=3, gamma=1.6, contrast=1.15)
 save(rgb, 'vinter.webp', 72)
 print('ok', rgb.shape)
