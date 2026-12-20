@@ -64,15 +64,17 @@ import './brev.js';
 
   /* Alla bilder visas i samma blå linjeton. Bilder som redan är ritade med
      scripts/linjebild.py ser likadana ut; vanliga foton blir blåtonade. */
-  function photoImg(src, alt) {
+  function photoImg(src, alt, opts) {
+    opts = opts || {};
     var safeSrc = resolveImg(src) || resolveImg(D.VISUAL_PRESETS[0].src);
-    var wrap = el('div', { cls: 'duo' });
+    var wrap = el('div', { cls: opts.original ? 'duo duo--original' : 'duo' });
     var img = el('img', {
       src: safeSrc,
       alt: alt || '',
       loading: 'lazy',
       decoding: 'async',
-      referrerpolicy: 'no-referrer'
+      referrerpolicy: 'no-referrer',
+      style: opts.focus ? { objectPosition: opts.focus } : null
     });
     img.addEventListener('error', function () { wrap.classList.add('is-missing'); img.remove(); });
     wrap.appendChild(img);
@@ -121,7 +123,8 @@ import './brev.js';
 
   function letterVisual(lt, mode) {
     if (lt.art === 'snö' || lt.art === 'vinter') return winterScene(lt, mode !== 'thumb');
-    return photoImg(lt.imageSrc, lt.imageCaption || '');
+    var src = mode === 'thumb' && lt.imageSmall ? lt.imageSmall : lt.imageSrc;
+    return photoImg(src, lt.imageAlt || lt.imageCaption || '', { original: lt.imageTone === 'original', focus: lt.imageFocus });
   }
 
   function readMin(lt) {
@@ -611,14 +614,15 @@ import './brev.js';
       }))
     ]) : null;
 
-    var quote = lt.quote && lt.quote.lines && lt.quote.lines.length ? el('figure', { cls: 'verse' }, [
+    var quote = lt.quote && lt.quote.lines && lt.quote.lines.length ? el('figure', { cls: 'verse' + (lt.quote.big ? ' verse--big' : '') }, [
       el('blockquote', { cls: 'verse-lines', lang: lt.quote.lang || null }, [
         el('p', null, lt.quote.lines.reduce(function (acc, line, i) {
-          if (i) acc.push(el('br'));
+          if (i) acc.push(' ', el('br'));
           acc.push(line);
           return acc;
         }, []))
       ]),
+      lt.quote.translation ? el('p', { cls: 'verse-tr', text: lt.quote.translation }) : null,
       lt.quote.by ? el('figcaption', { cls: 'verse-by' }, [
         el('span', { text: lt.quote.by }),
         lt.quote.source ? el('span', { cls: 'dim', text: lt.quote.source }) : null

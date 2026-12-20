@@ -55,6 +55,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   border-bottom: 1px solid transparent;
   transition: border-color .3s var(--ease);
 }
+.brand span { white-space: nowrap; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 600; font-size: 17px; letter-spacing: -.01em; margin-right: auto; }
 .brand-mark { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
 .brand-mark circle { fill: var(--ink); stroke: none; }
@@ -122,6 +123,8 @@ main { display: block; outline: none; }
 .duo { position: relative; width: 100%; height: 100%; background: var(--paper); overflow: hidden; }
 .duo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); mix-blend-mode: multiply; }
 .duo::after { content: ''; position: absolute; inset: 0; background: var(--ink); mix-blend-mode: lighten; pointer-events: none; }
+.duo--original img { filter: none; mix-blend-mode: normal; }
+.duo--original::after { display: none; }
 .duo.is-missing { background: repeating-linear-gradient(0deg, var(--paper) 0 4px, var(--line) 4px 5px); }
 .duo.is-missing::after { display: none; }
 
@@ -189,6 +192,9 @@ main { display: block; outline: none; }
 .verse-lines { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(26px, 3vw, 38px); line-height: 1.25; letter-spacing: -.01em; }
 .verse-lines p { margin: 0 0 .7em; }
 .verse-lines p:last-child { margin: 0; }
+.verse--big { max-width: none; }
+.verse--big .verse-lines { font-size: clamp(32px, 4.6vw, 66px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.verse-tr { margin: 18px 0 0; font-size: 17px; color: var(--ink-dim); max-width: 40em; }
 .verse-by { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 18px; font-size: 14px; }
 .pull { margin: 40px 0 0; padding-left: 20px; border-left: 2px solid var(--ink); font-size: 22px; line-height: 1.35; max-width: 40ch; }
 .pull p { margin: 0; }
@@ -247,9 +253,11 @@ main { display: block; outline: none; }
   .teaser { grid-template-columns: 104px minmax(0, 1fr); }
   .read-visual { height: clamp(260px, 70vw, 460px); }
   .prose p { font-size: 18px; }
+  .verse--big .verse-lines br { display: none; }
 }
 @media (max-width: 460px) {
-  .brand span { font-size: 15px; }
+  .brand span { font-size: 14px; }
+  .brand { gap: 8px; }
   .stock-top { flex-direction: column; gap: 10px; }
   .stock-fig { justify-items: start; text-align: left; }
 }
